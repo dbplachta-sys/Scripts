@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# Check if all 3 arguments are provided
+if [ "$#" -ne 3 ]; then
+    echo "Usage: $0 <device_prefix> <target_port> <extension>"
+    echo "Example: $0 \"amp-xxx-xx-a\" \"3/25\" \"55555\""
+    exit 1
+fi
+
+# Assign arguments to variables
+DEVICE_PREFIX="$1"
+TARGET_PORT="$2"
+EXTENSION="$3"
+
+# Construct the full hostname/IP
+# Replace "YourDomainHere" with your domain
+HOSTNAME="amp-${DEVICE_PREFIX}.YourDomainHere"
+
+# Configuration Credentials
+SSH_USER="Admin"
+SSH_PASS="YourAdminPassword"
+
+echo "Connecting to MediaPack at $MEDIAPACK_IP to configure port $TARGET_PORT with extension $EXTENSION..."
+
+sshpass -p "$SSH_PASS" ssh -o StrictHostKeyChecking=no "$SSH_USER@$MEDIAPACK_IP" <<EOF
+enable
+configure voip
+gw & ip-to-ip
+analog-gateway
+fxs-ports $TARGET_PORT
+caller-id-number $EXTENSION
+activate
+end
+write
+exit
+EOF
+
+echo "Configuration script completed for $HOSTNAME (port $TARGET_PORT)."
